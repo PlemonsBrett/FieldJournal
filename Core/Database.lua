@@ -119,8 +119,8 @@ function Database.initialize()
 
     local legacy = captureLegacy()
 
-    local lib = LibStub and LibStub("AceDB-3.0", true)
-    if not lib then
+    local loaded, lib = pcall(LibStub, "AceDB-3.0", true)
+    if not loaded or not lib then
         FieldJournal.databaseError = "AceDB-3.0 is not loaded"
         print("Field Journal: AceDB-3.0 did not load; the journal cannot record this session.")
         if FieldJournal.logError then FieldJournal.logError(FieldJournal.databaseError) end
