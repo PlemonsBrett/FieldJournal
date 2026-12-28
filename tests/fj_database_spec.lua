@@ -134,6 +134,20 @@ local function test_initialize_is_safe_when_acedb_is_missing()
     clearClient()
 end
 
+local function test_initialize_handles_a_non_callable_libstub()
+    local fj = loadStack(false)
+    _G.LibStub = {}
+    local lines, release = capturePrint()
+    local ok, db = pcall(fj.Database.initialize)
+    release()
+    clearClient()
+
+    assert(ok, "a non-callable LibStub must not break addon loading")
+    assert(db == nil and fj.db == nil, "the journal must stay disabled")
+    assert(fj.databaseError == "AceDB-3.0 is not loaded", "expected the missing AceDB error")
+    assert(#lines == 1, "expected one explanation in chat")
+end
+
 local function test_acedb_survives_a_nil_realm_and_a_nil_character_name()
     hostileClient()
     _G.GetRealmName = function() return nil end
@@ -237,6 +251,7 @@ return {
     test_defaults_populate_the_character_section = test_defaults_populate_the_character_section,
     test_profile_defaults_are_present = test_profile_defaults_are_present,
     test_initialize_is_safe_when_acedb_is_missing = test_initialize_is_safe_when_acedb_is_missing,
+    test_initialize_handles_a_non_callable_libstub = test_initialize_handles_a_non_callable_libstub,
     test_acedb_survives_a_nil_realm_and_a_nil_character_name = test_acedb_survives_a_nil_realm_and_a_nil_character_name,
     test_acedb_survives_each_guarded_global_being_completely_absent = test_acedb_survives_each_guarded_global_being_completely_absent,
     test_acedb_survives_each_guarded_global_throwing = test_acedb_survives_each_guarded_global_throwing,
